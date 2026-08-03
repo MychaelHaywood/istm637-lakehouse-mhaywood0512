@@ -1,0 +1,662 @@
+{
+  "datasets": [
+    {
+      "name": "operator_production",
+      "displayName": "Operator Production Levels",
+      "queryLines": [
+        "SELECT\n",
+        "  w.operator,\n",
+        "  ROUND(SUM(f.oil_bbl)) AS total_oil_bbl,\n",
+        "  ROUND(SUM(f.gas_mcf)) AS total_gas_mcf,\n",
+        "  ROUND(SUM(f.water_bbl)) AS total_water_bbl,\n",
+        "  COUNT(DISTINCT f.well_id) AS wells,\n",
+        "  COUNT(DISTINCT f.date_id) AS production_days\n",
+        "FROM\n",
+        "  istm637_mhaywood.oilgas.fact_production f\n",
+        "    JOIN istm637_mhaywood.oilgas.dim_well w\n",
+        "      ON f.well_id = w.well_id\n",
+        "GROUP BY\n",
+        "  w.operator\n",
+        "ORDER BY\n",
+        "  total_oil_bbl DESC"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    },
+    {
+      "name": "water_analysis",
+      "displayName": "Water Analysis by Basin",
+      "queryLines": [
+        "SELECT\n",
+        "  w.basin,\n",
+        "  ROUND(SUM(f.water_bbl)) AS total_water_bbl,\n",
+        "  ROUND(SUM(f.oil_bbl)) AS total_oil_bbl,\n",
+        "  ROUND(SUM(f.water_bbl) / NULLIF((SUM(f.oil_bbl) + SUM(f.water_bbl)), 0), 4) AS water_cut,\n",
+        "  COUNT(DISTINCT f.well_id) AS wells\n",
+        "FROM\n",
+        "  istm637_mhaywood.oilgas.fact_production f\n",
+        "    JOIN istm637_mhaywood.oilgas.dim_well w\n",
+        "      ON f.well_id = w.well_id\n",
+        "GROUP BY\n",
+        "  w.basin\n",
+        "ORDER BY\n",
+        "  total_water_bbl DESC"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    },
+    {
+      "name": "operator_downtime",
+      "displayName": "Operator Downtime",
+      "queryLines": [
+        "SELECT\n",
+        "  w.operator,\n",
+        "  COUNT(DISTINCT f.well_id) AS total_wells,\n",
+        "  COUNT(DISTINCT\n",
+        "    CASE\n",
+        "      WHEN\n",
+        "        f.oil_bbl = 0\n",
+        "        OR f.oil_bbl IS NULL\n",
+        "      THEN\n",
+        "        f.date_id\n",
+        "    END\n",
+        "  ) AS downtime_days,\n",
+        "  COUNT(DISTINCT f.date_id) AS total_days,\n",
+        "  ROUND(\n",
+        "    COUNT(DISTINCT\n",
+        "      CASE\n",
+        "        WHEN\n",
+        "          f.oil_bbl = 0\n",
+        "          OR f.oil_bbl IS NULL\n",
+        "        THEN\n",
+        "          f.date_id\n",
+        "      END\n",
+        "    )\n",
+        "      / NULLIF(COUNT(DISTINCT f.date_id), 0)\n",
+        "      * 100,\n",
+        "    2\n",
+        "  ) AS downtime_pct\n",
+        "FROM\n",
+        "  istm637_mhaywood.oilgas.fact_production f\n",
+        "    JOIN istm637_mhaywood.oilgas.dim_well w\n",
+        "      ON f.well_id = w.well_id\n",
+        "GROUP BY\n",
+        "  w.operator\n",
+        "ORDER BY\n",
+        "  downtime_pct DESC"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    },
+    {
+      "name": "quarterly_production",
+      "displayName": "Quarterly Production",
+      "queryLines": [
+        "SELECT\n",
+        "  d.quarter_name,\n",
+        "  d.year,\n",
+        "  d.quarter,\n",
+        "  ROUND(SUM(f.oil_bbl)) AS oil_bbl,\n",
+        "  ROUND(SUM(f.gas_mcf)) AS gas_mcf\n",
+        "FROM\n",
+        "  istm637_mhaywood.oilgas.fact_production f\n",
+        "    JOIN istm637_mhaywood.oilgas.dim_date d\n",
+        "      ON f.date_id = d.date_id\n",
+        "GROUP BY\n",
+        "  d.quarter_name,\n",
+        "  d.year,\n",
+        "  d.quarter\n",
+        "ORDER BY\n",
+        "  d.year,\n",
+        "  d.quarter"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    },
+    {
+      "name": "basin_production",
+      "displayName": "Basin Production",
+      "queryLines": [
+        "SELECT\n",
+        "  w.basin,\n",
+        "  ROUND(SUM(f.oil_bbl)) AS total_oil_bbl,\n",
+        "  ROUND(SUM(f.gas_mcf)) AS total_gas_mcf,\n",
+        "  ROUND(SUM(f.water_bbl)) AS total_water_bbl,\n",
+        "  COUNT(DISTINCT f.well_id) AS wells\n",
+        "FROM\n",
+        "  istm637_mhaywood.oilgas.fact_production f\n",
+        "    JOIN istm637_mhaywood.oilgas.dim_well w\n",
+        "      ON f.well_id = w.well_id\n",
+        "GROUP BY\n",
+        "  w.basin"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    },
+    {
+      "name": "1af40e9a",
+      "displayName": "Basin Production Overview",
+      "queryLines": [
+        "SELECT\r\n",
+        "  w.basin,\r\n",
+        "  ROUND(SUM(f.oil_bbl)) AS total_oil_bbl,\r\n",
+        "  ROUND(SUM(f.gas_mcf)) AS total_gas_mcf,\r\n",
+        "  COUNT(DISTINCT f.well_id) AS wells\r\n",
+        "FROM\r\n",
+        "  istm637_mhaywood.oilgas.fact_production f\r\n",
+        "    JOIN istm637_mhaywood.oilgas.dim_well w\r\n",
+        "      ON f.well_id = w.well_id\r\n",
+        "GROUP BY\r\n",
+        "  w.basin\r\n",
+        "ORDER BY\r\n",
+        "  total_oil_bbl DESC"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    },
+    {
+      "name": "basin_overview",
+      "displayName": "Basin Production Overview",
+      "queryLines": [
+        "SELECT\n",
+        "  w.basin,\n",
+        "  ROUND(SUM(f.oil_bbl)) AS total_oil_bbl,\n",
+        "  ROUND(SUM(f.gas_mcf)) AS total_gas_mcf,\n",
+        "  COUNT(DISTINCT f.well_id) AS wells\n",
+        "FROM\n",
+        "  fact_production f\n",
+        "    JOIN dim_well w\n",
+        "      ON f.well_id = w.well_id\n",
+        "GROUP BY\n",
+        "  w.basin\n",
+        "ORDER BY\n",
+        "  total_oil_bbl DESC"
+      ],
+      "catalog": "istm637_mhaywood",
+      "schema": "oilgas"
+    }
+  ],
+  "pages": [
+    {
+      "name": "fbe08fd1",
+      "displayName": "Oil&Gas Production",
+      "layout": [
+        {
+          "widget": {
+            "name": "header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Oil & Gas Production Analytics\n",
+                "Production metrics across basins, operators, and time periods from your silver-level data (fact_production, dim_well, dim_date)"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "basin_oil",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "basin_production",
+                  "fields": [
+                    {
+                      "name": "basin",
+                      "expression": "`basin`"
+                    },
+                    {
+                      "name": "sum(total_oil_bbl)",
+                      "expression": "SUM(`total_oil_bbl`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Oil Production by Basin",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "basin",
+                  "displayName": "basin",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_oil_bbl)",
+                  "displayName": "total_oil_bbl",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "basin",
+                  "displayName": "basin",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "quarterly_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "quarterly_production",
+                  "fields": [
+                    {
+                      "name": "quarter_name",
+                      "expression": "`quarter_name`"
+                    },
+                    {
+                      "name": "sum(oil_bbl)",
+                      "expression": "SUM(`oil_bbl`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Quarterly Oil Production Trend",
+                "showTitle": true
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "quarter_name",
+                  "displayName": "quarter_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(oil_bbl)",
+                  "displayName": "oil_bbl",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "quarter_name",
+                  "displayName": "quarter_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "water_analysis",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "water_analysis",
+                  "fields": [
+                    {
+                      "name": "basin",
+                      "expression": "`basin`"
+                    },
+                    {
+                      "name": "total_water_bbl",
+                      "expression": "`total_water_bbl`"
+                    },
+                    {
+                      "name": "total_oil_bbl",
+                      "expression": "`total_oil_bbl`"
+                    },
+                    {
+                      "name": "water_cut",
+                      "expression": "`water_cut`"
+                    },
+                    {
+                      "name": "wells",
+                      "expression": "`wells`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Water Production & Water Cut by Basin",
+                "showTitle": true
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "basin"
+                  },
+                  {
+                    "fieldName": "total_water_bbl"
+                  },
+                  {
+                    "fieldName": "total_oil_bbl"
+                  },
+                  {
+                    "fieldName": "water_cut"
+                  },
+                  {
+                    "fieldName": "wells"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "operator_production",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "operator_production",
+                  "fields": [
+                    {
+                      "name": "operator",
+                      "expression": "`operator`"
+                    },
+                    {
+                      "name": "sum(total_oil_bbl)",
+                      "expression": "SUM(`total_oil_bbl`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Top Operators by Oil Production",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "operator",
+                  "displayName": "operator",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_oil_bbl)",
+                  "displayName": "total_oil_bbl",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "operator",
+                  "displayName": "operator",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "operator_downtime",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "operator_downtime",
+                  "fields": [
+                    {
+                      "name": "operator",
+                      "expression": "`operator`"
+                    },
+                    {
+                      "name": "total_wells",
+                      "expression": "`total_wells`"
+                    },
+                    {
+                      "name": "downtime_days",
+                      "expression": "`downtime_days`"
+                    },
+                    {
+                      "name": "total_days",
+                      "expression": "`total_days`"
+                    },
+                    {
+                      "name": "downtime_pct",
+                      "expression": "`downtime_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Operator Downtime Analysis",
+                "showTitle": true
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "operator"
+                  },
+                  {
+                    "fieldName": "total_wells"
+                  },
+                  {
+                    "fieldName": "downtime_days"
+                  },
+                  {
+                    "fieldName": "total_days"
+                  },
+                  {
+                    "fieldName": "downtime_pct"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "33a43987",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "water_analysis",
+                  "fields": [
+                    {
+                      "name": "sum(total_oil_bbl)",
+                      "expression": "SUM(`total_oil_bbl`)"
+                    },
+                    {
+                      "name": "basin",
+                      "expression": "`basin`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Oil Production by Basin (Horizontal)",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_oil_bbl)",
+                  "displayName": "Total Oil (BBL)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "basin",
+                  "displayName": "Basin",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "60b9c8cb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "quarterly_production",
+                  "fields": [
+                    {
+                      "name": "quarter_name",
+                      "expression": "`quarter_name`"
+                    },
+                    {
+                      "name": "oil_bbl",
+                      "expression": "`oil_bbl`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Quarterly Oil Production",
+                "showTitle": true
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "quarter_name",
+                  "displayName": "Quarter",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "oil_bbl",
+                  "displayName": "Oil Production (BBL)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
